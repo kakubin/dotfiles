@@ -9,6 +9,8 @@ return {
 
       vim.keymap.set('n', 'gi', ':<C-u>LspDefinition<CR>')
       vim.keymap.set('n', 'gh', ':<C-u>LspHover<CR>')
+
+      vim.g.lsp_settings_filetype_ruby = { 'ruby-lsp', 'rubocop-lsp-mode' }
     end,
   },
   {

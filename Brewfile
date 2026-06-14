@@ -1,6 +1,7 @@
 #! /usr/bin ruby
 
 brew "fzf"
+brew "lazygit"
 brew "ripgrep"
 brew "tree"
 brew "tmux"
@@ -32,6 +33,7 @@ brew "awscli"
 brew "redis"
 brew "lynx"
 brew "gh"
+brew "gemini-cli"
 
 # tap "unused-code/formulae"
 # brew "unused-code/formulae/unused"
@@ -39,6 +41,7 @@ brew "gh"
 # tap "homebrew/cask"
 
 cask "gcloud-cli"
+cask "keycastr"
 cask "orbstack"
 # cask "skitch"
 # cask "postman"
