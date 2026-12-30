@@ -4,5 +4,11 @@
 .vim/view
 .vim/autoload/plug.vim
 .irb_history
-.config/yarn/global/
-.config/github-copilot
+
+# ~/.configはこのリポジトリへのリンクなので、管理するものだけ許可する
+/.config/*
+!/.config/nvim/
+!/.config/btop/
+!/.config/efm-langserver/
+!/.config/gh/
+/.config/gh/hosts.yml
