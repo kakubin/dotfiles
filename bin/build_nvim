@@ -3,15 +3,23 @@
 set -eu
 set -o pipefail
 
-readonly NVIM_DIRECTORY=$HOME/neovim
+readonly NVIM_DIRECTORY="$HOME/neovim"
 
-if [ ! -d $NVIM_DIRECTORY ]; then
-  git clone https://github.com/vim/vim.git $NVIM_DIRECTORY
+if [ ! -d "$NVIM_DIRECTORY" ]; then
+  git clone https://github.com/neovim/neovim "$NVIM_DIRECTORY"
 fi
 
-cd $NVIM_DIRECTORY
-git pull origin master
-make CMAKE_BUILD_TYPE=RelWithDebInfo
+cd "$NVIM_DIRECTORY"
+
+before=$(git rev-parse HEAD)
+git fetch --force origin tag stable
+git checkout --detach stable
+
+if [ "$before" != "$(git rev-parse HEAD)" ]; then
+  make distclean
+fi
+
+make CMAKE_BUILD_TYPE=Release
 sudo make install
 pipx install pynvim
-# hash -r
+pipx upgrade pynvim

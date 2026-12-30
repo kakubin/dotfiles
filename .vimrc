@@ -87,6 +87,7 @@ Plug 'alvan/vim-closetag'
 Plug 'tpope/vim-surround'
 Plug 'scrooloose/nerdtree'
 Plug 'simeji/winresizer'
+Plug 'github/copilot.vim'
 
 " operation
 Plug 'easymotion/vim-easymotion'
@@ -122,26 +123,8 @@ Plug 'pocke/rbs.vim'
 " just in case
 Plug 'othree/yajs.vim'
 
-Plug 'prettier/vim-prettier'
-
-" typescript
-" Plug 'leafgarland/typescript-vim'
-" Plug 'peitalin/vim-jsx-typescript'
-
-" graphql
-" Plug 'jparise/vim-graphql'
-
-" terraform
-" Plug 'hashivim/vim-terraform'
-
 " go
 Plug 'mattn/vim-goimports'
-
-" latex
-" Plug 'lervag/vimtex'
-
-" markdown
-" Plug 'kat0h/bufpreview.vim'
 
 call plug#end()
 
@@ -170,10 +153,6 @@ xmap <Space>M <Plug>(quickhl-manual-reset)
 let g:auto_save = 1
 let g:auto_save_in_insert_mode = 0
 let g:auto_save_silent = 1
-
-" let g:prettier#autoformat = 1
-let g:prettier_exec_cmd = 'yarn prettierlint --write'
-" let g:prettier#autoformat_config_present = 1
 
 " ddc
 call ddc#custom#patch_global('ui', 'native')
@@ -317,12 +296,6 @@ nnoremap <Leader>g :<C-u>OpenBrowserSearch<Space><C-r><C-w><Enter>
 nmap gO :GhFile<CR>
 " Open pull request of last commit on github
 nmap gP :GhPullRequestCurrentLine<CR>
-
-" markdown
-nnoremap <silent> <Leader>pm :<C-u>PreviewMarkdownToggle<CR>
-
-" tex
-" let g:vimtex_view_general_viewer = 'evince'
 
 for file in split(glob('$HOME/.vim/_config/*.vim'), '\n')
   exe 'source' file
