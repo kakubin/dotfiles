@@ -1,15 +1,17 @@
 return {
   'honza/vim-snippets',
   {
-    'SirVer/ultisnips',
+    'kakubin/denoppets',
     dependencies = {
+      'vim-denops/denops.vim',
       'honza/vim-snippets',
     },
     config = function()
-      vim.g['UltiSnipsExpandTrigger'] = '<c-e>'
-      vim.g['UltiSnipsJumpForwardTrigger'] = '<c-b>'
-      vim.g['UltiSnipsJumpBackwardTrigger'] = '<c-z>'
-      vim.keymap.set('n', '<Leader>sn', ':UltiSnipsEdit<CR>', { buffer = true })
+      vim.fn['denoppets#enable']()
+
+      vim.keymap.set('i', '<C-e>', '<Cmd>call denoppets#expand_snippet()<CR>')
+      vim.keymap.set({ 'i', 's' }, '<C-b>', '<Cmd>call denoppets#jump_forwards()<CR>')
+      vim.keymap.set({ 'i', 's' }, '<C-z>', '<Cmd>call denoppets#jump_backwards()<CR>')
     end,
   },
 }

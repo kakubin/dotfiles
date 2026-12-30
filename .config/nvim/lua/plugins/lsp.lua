@@ -25,10 +25,4 @@ return {
       'prabirshrestha/vim-lsp',
     },
   },
-  {
-    'thomasfaingnaert/vim-lsp-ultisnips',
-    dependencies = {
-      'prabirshrestha/vim-lsp',
-    },
-  },
 }

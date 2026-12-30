@@ -66,13 +66,10 @@ Plug 'mattn/vim-lsp-settings'
 Plug 'shun/ddc-vim-lsp'
 
 " snippets
-if has('python3')
-  Plug 'matsui54/ddc-ultisnips'
-  Plug 'SirVer/ultisnips'
   Plug 'thomasfaingnaert/vim-lsp-snippets'
-  Plug 'thomasfaingnaert/vim-lsp-ultisnips'
-endif
 Plug 'honza/vim-snippets'
+Plug 'kakubin/denoppets'
+" Plug '~/ghq/github.com/kakubin/denoppets'
 
 " style
 Plug 'kakubin/darcula'
@@ -157,16 +154,13 @@ let g:auto_save_silent = 1
 " ddc
 call ddc#custom#patch_global('ui', 'native')
 
-let sources = ['vim-lsp', 'around']
-if has('python3')
-  call add(sources, 'ultisnips')
-endif
+let sources = ['vim-lsp', 'around', 'denoppets']
 
 call ddc#custom#patch_global('sources', sources)
 call ddc#custom#patch_global('sourceOptions', {
       \ 'vim-lsp': {'mark': 'LS'},
       \ 'around': {'mark': 'Around'},
-      \ 'ultisnips': {'mark': 'Snip'},
+      \ 'denoppets': {'mark': 'Snip'},
       \ '_': {
       \   'matchers': ['matcher_fuzzy'],
       \   'sorters': ['sorter_fuzzy'],
@@ -176,6 +170,13 @@ call ddc#custom#patch_global('filterParams', {
       \ 'converter_fuzzy': {'hlGroup': 'SpellBad'},
       \ })
 call ddc#enable()
+
+call denoppets#enable()
+inoremap <C-e> <Cmd>call denoppets#expand_snippet()<CR>
+inoremap <C-b> <Cmd>call denoppets#jump_forwards()<CR>
+snoremap <C-b> <Cmd>call denoppets#jump_forwards()<CR>
+inoremap <C-z> <Cmd>call denoppets#jump_backwards()<CR>
+snoremap <C-z> <Cmd>call denoppets#jump_backwards()<CR>
 
 " lsp
 let g:lsp_diagnostics_echo_cursor = 1
@@ -285,12 +286,6 @@ command! -bang -nargs=* Rg
   \   fzf#vim#with_preview(), <bang>0)
 nnoremap fr :Rg<CR>
 let g:fzf_layout = { 'window': { 'width': 0.9, 'height': 0.9 } }
-
-" snippets
-let g:UltiSnipsExpandTrigger="<c-e>"
-let g:UltiSnipsJumpForwardTrigger="<c-b>"
-let g:UltiSnipsJumpBackwardTrigger="<c-z>"
-nnoremap <Leader>sn :UltiSnipsEdit<CR>
 
 " close-tag
 let g:closetag_filenames = '*.html,*.vue'

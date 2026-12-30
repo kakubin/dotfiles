@@ -49,3 +49,5 @@ set cursorline
 " fold by indent
 set foldmethod=indent
 set foldlevel=9
+
+set display=lastline

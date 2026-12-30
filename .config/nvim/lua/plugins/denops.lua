@@ -7,7 +7,6 @@ return {
       'Shougo/ddc-ui-native',
       'Shougo/ddc-around',
       'tani/ddc-fuzzy',
-      'matsui54/ddc-ultisnips',
       'shun/ddc-vim-lsp',
     },
     config = function()
@@ -16,7 +15,7 @@ return {
         sources = {
           'vim-lsp',
           'around',
-          'ultisnips',
+          'denoppets',
         },
         sourceOptions = {
           ['vim-lsp'] = {
@@ -25,7 +24,7 @@ return {
           around = {
             mark = 'Around',
           },
-          ultisnips = {
+          denoppets = {
             mark = 'Snip',
           },
           _ = {
@@ -46,12 +45,6 @@ return {
   'Shougo/ddc-ui-native',
   'Shougo/ddc-around',
   'tani/ddc-fuzzy',
-  {
-    'matsui54/ddc-ultisnips',
-    dependencies = {
-      'SirVer/ultisnips',
-    }
-  },
   {
     'shun/ddc-vim-lsp',
     dependencies = {
