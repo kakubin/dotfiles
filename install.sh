@@ -2,46 +2,48 @@
 
 set -eu
 
-not_installed_yet() {
-  if type $1 > /dev/null 2>&1; then
-    return 1
+DOTFILES="$HOME/dotfiles"
+
+has() {
+  command -v "$1" > /dev/null 2>&1
+}
+
+install_git() {
+  case "$(uname)" in
+    Darwin)
+      # /usr/bin/gitはCommand Line Toolsがないと動かない
+      if ! xcode-select -p > /dev/null 2>&1; then
+        xcode-select --install
+        echo "Command Line Toolsのインストール完了を待っています..."
+        until xcode-select -p > /dev/null 2>&1; do
+          sleep 5
+        done
+      fi
+      ;;
+    *)
+      if ! has git; then
+        sudo apt-get update
+        sudo apt-get install -y git
+      fi
+      ;;
+  esac
+}
+
+main() {
+  install_git
+
+  if [ -d "$DOTFILES/.git" ]; then
+    echo "Already cloned: $DOTFILES"
   else
-    return 0
+    # 非公開のsecretサブモジュールは認証後に取得する(README参照)
+    git clone https://github.com/kakubin/dotfiles.git "$DOTFILES"
+  fi
+
+  if [ -t 0 ]; then
+    exec "$DOTFILES/bin/setup"
+  else
+    exec "$DOTFILES/bin/setup" < /dev/tty
   fi
 }
 
-cd $HOME/.ssh & ssh-keygen -t ed25519
-if [[ $OSTYPE = *darwin* ]]; then
-  pbcopy < $HOME/.ssh/id_ed25519.pub
-else # for Debian
-  if not_installed_yet xsel;then
-    sudo apt-get install xsel
-  fi
-  xsel --clipboard --input < $HOME/.ssh/id_ed25519.pub
-fi
-
-while true; do
-  read -p "Input 'Yes' if you have registered your ssh pub-key to GitHub: " registered
-
-  if [ -z $registered ]; then
-    continue
-  fi
-  if [ $registered != "Yes" ]; then
-    continue
-  fi
-
-  break
-done
-
-ssh -T git@github.com
-
-if [ -f $HOME/dotfiles ]; then
-  if [[ $OSTYPE = *darwin* ]]; then
-    xcode-select --install
-    sudo xcodebuild -license
-  else
-    sudo apt-get install git
-  fi
-
-  git clone --recursive git@github.com:kakubin/dotfiles.git $HOME/dotfiles
-fi
+main

@@ -4,7 +4,7 @@ set -eu
 set -o pipefail
 
 not_installed_yet() {
-  if type $1 > /dev/null 2>&1; then
+  if type "$1" > /dev/null 2>&1; then
     return 1
   else
     return 0
@@ -21,70 +21,92 @@ readonly HEADER='
 '
 echo "${HEADER}"
 
-cd $HOME/dotfiles
+# .gitconfigはhttps://github.com/をSSHに書き換えるので、鍵がなくてもcloneできるよう無効にする
+export GIT_CONFIG_GLOBAL=/dev/null
+
+FAILED=()
+
+# 失敗しても残りの処理を続け、最後にまとめて表示する
+run() {
+  echo "==> $*"
+  if ! "$@"; then
+    FAILED+=("$*")
+  fi
+}
+
+confirm() {
+  local yn
+  read -r -p "$1 y/n " yn
+  [[ $yn = [yY] ]]
+}
+
+DOTFILES=$HOME/dotfiles
+cd "$DOTFILES"
 
 for FILE in .??*
 do
   # 無視するファイル
-  if [ $FILE = ".git" -o $FILE = ".vscode" -o $FILE = ".DS_Store" -o $FILE = ".gitignore" -o $FILE = ".github" ]; then
+  case $FILE in
+    .git | .vscode | .DS_Store | .gitignore | .github) continue ;;
+  esac
+
+  SRC=$DOTFILES/$FILE
+  DEST=$HOME/$FILE
+
+  if [[ -L $DEST && $(readlink "$DEST") = "$SRC" ]]; then
+    echo "already linked: $FILE"
     continue
   fi
 
-  # 既に存在する場合、上書きを行うか確認
-  if [ -e $HOME/$FILE ]; then
-    echo "File exists: $FILE"
-    read -p "override? y/n " yn
-  else
-    yn=y
+  # 既に存在する場合、退避してから置き換えるか確認
+  if [[ -e $DEST || -L $DEST ]]; then
+    confirm "File exists: $FILE. backup and replace?" || continue
+    mv "$DEST" "$DEST.backup.$(date +%Y%m%d%H%M%S)"
   fi
 
-  if [ $yn = "y" ]; then
-    echo "make symbol $FILE"
-    ln -sf $HOME/dotfiles/$FILE $HOME/$FILE
-  fi
+  echo "make symbol $FILE"
+  ln -s "$SRC" "$DEST"
 done
 
 if [[ $OSTYPE = *darwin* ]]; then
   # brewのインストール
+  if not_installed_yet brew && [[ ! -x /opt/homebrew/bin/brew ]]; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
   if not_installed_yet brew; then
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
-    # (echo; echo 'eval "$(/opt/homebrew/bin/brew shellenv)"') >> /Users/kakubin/dotfiles/.zshrc
     eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
 
-  brew doctor
-  $HOME/dotfiles/setup/brew
+  run "$DOTFILES/setup/brew"
 
   # finderで隠しファイルを表示する
-  read -p "Do you wish to show hidden files with Finder? y/n " yn
-  if [ $yn = "y" -o $yn = "Y" ]; then
+  if confirm "Do you wish to show hidden files with Finder?"; then
     defaults write com.apple.finder AppleShowAllFiles TRUE
-    echo "done!!"
-    echo "...restart finder\n"
-    killall Finder
+    echo "done!! ...restart finder"
+    killall Finder || true
   fi
 
   # DS_Storeを作るか確認
-  read -p "Never create .DS_Store? y/n" yn
-  if [ $yn = "y" -o $yn = "Y" ]; then
+  if confirm "Never create .DS_Store?"; then
     defaults write com.apple.desktopservices DSDontWriteNetworkStores True
     echo "...success"
   fi
 else # linux
-  cat apt_list | xargs sudo apt-get install -y
+  run sudo apt-get update
+  # shellcheck disable=SC2046
+  run sudo apt-get install -y $(cat apt_list)
 fi
 
-$HOME/dotfiles/setup/deno&
-$HOME/dotfiles/setup/rbenv&
-$HOME/dotfiles/setup/nodenv&
-$HOME/dotfiles/setup/tmux&
-$HOME/dotfiles/setup/go&
-$HOME/dotfiles/setup/rust&
-$HOME/dotfiles/setup/font
-# $HOME/dotfiles/setup/vscode
-
-source $HOME/.zshrc
+for NAME in deno rbenv nodenv tmux go rust font
+do
+  run "$DOTFILES/setup/$NAME"
+done
 
 echo "==============================>>"
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  echo "Failed:"
+  printf '  %s\n' "${FAILED[@]}"
+  exit 1
+fi
 echo "Installation completed"
-echo "You only have to DO execute :PlugInstall on vim :)"
+echo "Open a new terminal, then follow the rest of README.md"

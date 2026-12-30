@@ -9,7 +9,7 @@ if [ -e $HOME/.nodenv ]; then
 fi
 
 git clone https://github.com/nodenv/nodenv $HOME/.nodenv
-cd $HOME/.nodenv && src/configure && make -C src
+export PATH="$HOME/.nodenv/bin:$HOME/.nodenv/shims:$PATH"
 
 mkdir -p $HOME/.nodenv/plugins
 git clone https://github.com/nodenv/node-build.git $HOME/.nodenv/plugins/node-build

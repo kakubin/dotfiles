@@ -9,12 +9,12 @@ if [ -e $HOME/.rbenv ]; then
 fi
 
 git clone https://github.com/rbenv/rbenv.git $HOME/.rbenv
-cd $HOME/.rbenv && src/configure && make -C src
+export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"
 mkdir -p $HOME/.rbenv/plugins
 git clone https://github.com/rbenv/ruby-build.git $HOME/.rbenv/plugins/ruby-build
 git clone https://github.com/rbenv/rbenv-default-gems.git $HOME/.rbenv/plugins/rbenv-default-gems
 
-cat <<-EOL > $HOME/.rbenv/default-gem
+cat <<-EOL > $HOME/.rbenv/default-gems
 dip
 ruby-lsp
 ruby-lsp-rails
@@ -22,5 +22,8 @@ refe2
 neovim
 EOL
 
-# gem install mysql2 -v '0.5.6' -- --with-opt-dir=$(brew --prefix openssl) --with-ldflags=-L/opt/homebrew/opt/zstd/lib
+RUBY_VERSION=$(rbenv install --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1)
+rbenv install $RUBY_VERSION
+rbenv global $RUBY_VERSION
+
 bitclust setup
