@@ -1,129 +1,23 @@
-" Encoding
 set encoding=utf-8
 scriptencoding utf-8
-set fileencoding=utf-8 " 保存時の文字コード
-set fileencodings=utf-8,ucs-bom,seuc-jp,iso-2022-jp,cp932,euc-jp,sjis,utf-8 " 読み込み時の文字コードの自動判別. 左側が優先される
-set fileformats=unix,dos,mac " 改行コードの自動判別. 左側が優先される
+
+" vim/nvim共通の設定
+for s:file in glob('$HOME/.vim/common/*.vim', 0, 1)
+  execute 'source' fnameescape(s:file)
+endfor
+
+" ここから下はvim専用
 set ambiwidth=double " □や○文字が崩れる問題を解決
-
-set wildmenu
-" set wildmode=list:longest
-set autoread
-set hidden
-set mouse=a
-set ttimeoutlen=150
-
-" Indent
-set autoindent
-set smartindent
-set tabstop=2
-set softtabstop=2
-set shiftwidth=2
-" set smarttab
-set expandtab
-
-" Search
-set ignorecase
-set smartcase
-set wrapscan
-set nowrap
-set incsearch
-set hlsearch
-nnoremap <silent> <Esc><Esc> :nohlsearch<CR><ESC>
-
-" Open new split panes to right and bottom, which feels more natural
-set splitbelow
-set splitright
-
-set complete=.,w,b,u,U,s,i,d,t
-set completeopt& completeopt+=menuone completeopt+=noinsert completeopt-=preview
-
-" set laststatus
-set cursorline
-augroup CursorLine
-  autocmd!
-  autocmd InsertEnter,InsertLeave * set cursorline!
-augroup END
-
-augroup DeleteSpace
-  au!
-  autocmd BufEnter * call s:delete_trailing_space()
-augroup END
-
-function! s:delete_trailing_space()
-  if &filetype != 'gitcommit'
-    augroup DeleteSpace
-      autocmd!
-      autocmd BufWritePre * :%s/\s\+$//e
-    augroup END
-  endif
-endfunction
+set clipboard+=unnamed
 
 augroup ReloadVimrc
   autocmd!
-  autocmd BufWritePost *vimrc source $MYVIMRC
-  autocmd BufWritePost *gvimrc if has('gui_running') source $MYGVIMRC
+  autocmd BufWritePost *vimrc,*/.vim/common/*.vim source $MYVIMRC
+  autocmd BufWritePost *gvimrc if has('gui_running') | source $MYGVIMRC | endif
 augroup END
-
-augroup ReloadBefore
-  autocmd!
-  autocmd BufEnter,InsertEnter,CursorHold,CursorHoldI * checktime
-  " FocusGained
-augroup END
-
-set clipboard=unnamedplus clipboard+=unnamed
-
-set noswapfile
-set number
-set belloff=all
-
-" fold by indent
-set foldmethod=indent
-set foldlevel=9
 
 syntax on
-let g:mapleader = "\<Space>"
-nnoremap j gj
-nnoremap k gk
-" nnoremap <C-w>v <C-w>v<C-w>l
-" nnoremap <C-w>s <C-w>s<C-w>j
-nnoremap Y y$
-nnoremap $ g_
-
-inoremap <C-j> <Down>
-inoremap <C-k> <Up>
-inoremap <C-h> <Left>
-inoremap <C-l> <Right>
-
-inoremap <expr><Tab>   pumvisible() ? "\<Down>" : "\<Tab>"
-inoremap <expr><S-Tab> pumvisible() ? "\<Up>" : "\<S-Tab>"
-
-nnoremap ,.  :<C-u>edit $MYVIMRC<CR>
 nnoremap ,s. :<C-u>source $MYVIMRC<CR>
-
-nnoremap <silent> <C-H> :<C-u>tabprev<CR>
-nnoremap <silent> <C-L> :<C-u>tabnext<CR>
-nnoremap <C-B> <C-^>
-
-cnoremap <C-p> <Up>
-noremap x "_x
-noremap <expr> 0 getline('.')[0 : col('.') - 2] =~# '^\s\+$' ? '0' : '^'
-nnoremap q: :q
-
-vnoremap <silent> y y`]
-vnoremap <silent> p p`]
-nnoremap <silent> p p`]
-
-" Make sure pasting in visual mode doesn't replace paste buffer
-function! RestoreRegister()
-  let @+ = s:restore_reg
-  return ''
-endfunction
-function! s:Repl()
-  let s:restore_reg = @+
-  return "p@=RestoreRegister()\<cr>"
-endfunction
-vmap <silent> <expr> p <sid>Repl()
 
 " plug section
 let s:plug_manager_path = expand('$HOME/.vim/autoload/plug.vim')

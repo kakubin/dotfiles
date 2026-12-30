@@ -24,9 +24,14 @@ function! s:copy_absolute_path()
 endfunction
 
 function! s:copy_relative_path_from_root()
-  call s:fetch_absolute_path()
-  let git_root = s:path2project_directory_git(@+)
-  let @+ = substitute(@+, git_root, '.', 'g')
+  let path = expand('%:p')
+  let git_root = s:path2project_directory_git(path)
+  " gitリポジトリ外では絶対パスをコピーする
+  if git_root ==# ''
+    call s:copy_absolute_path()
+    return
+  endif
+  let @+ = '.' . strpart(path, strlen(git_root))
   echo 'Copy relative path: ' . @+
 endfunction
 
@@ -34,5 +39,5 @@ endfunction
 "   autocmd WinEnter <buffer> checktime
 " augroup END
 
-nmap cp  :call <SID>copy_absolute_path()<CR>
+nmap cpa :call <SID>copy_absolute_path()<CR>
 nmap cpr :call <SID>copy_relative_path_from_root()<CR>
