@@ -9,7 +9,7 @@
   show-pr = !"f() { git log --merges --oneline --ancestry-path $1...master | grep 'Merge pull request #' | tail -n 1; }; f"
   show-commit = !"f() { git log --reverse --ancestry-path $1^...master; }; f"
   find-comment = !"f() { git log --all --grep=$1; }; f"
-  remove = "!git branch -d $(git branch --merged | grep -v master | grep -v 'mile' | grep -v '*')"
+  remove = "!git for-each-ref --merged=HEAD --format='%(refname:short)' refs/heads | grep -vxE \"main|master|.*mile.*|$(git branch --show-current)\" | xargs -r -n 1 git branch -d"
   fuzzy-checkout = "!f() { git branch -vv | grep -v '*' | fzf +m | git checkout $(awk '{print $1}'); }; f"
   line-log = "log --all --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative"
   today = "!f() { git log --oneline --reverse --branches --since=midnight --date=iso --author=\"$(git config user.name)\" --format=\" - %C(auto)%h%Creset : %s %C(green)(%ad)%Creset\"; }; f"
