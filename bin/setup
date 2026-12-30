@@ -97,7 +97,7 @@ else # linux
   run sudo apt-get install -y $(cat apt_list)
 fi
 
-for NAME in deno rbenv nodenv tmux go rust font
+for NAME in deno rbenv nodenv tmux go rust
 do
   run "$DOTFILES/setup/$NAME"
 done

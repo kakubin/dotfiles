@@ -58,6 +58,7 @@ brew "graphviz"
 
 cask "clipy"
 cask "flutter"
+cask "font-cica"
 cask "gcloud-cli"
 cask "keycastr"
 cask "orbstack"
