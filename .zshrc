@@ -1,10 +1,15 @@
 set -u
 set -o pipefail
 
+typeset -U path PATH fpath # 重複を除く
+
+# 補完(fpath)を認識させるためcompinitより前、shimsを優先させるためrbenv/nodenvより前に置く
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
 autoload -Uz compinit && compinit
 export LANG=ja_JP.UTF-8
 setopt print_eight_bit # 日本語表示可能
-export EDITOR=vim
+export EDITOR=nvim
 
 ## PROMPT
 autoload -Uz colors && colors
@@ -91,17 +96,12 @@ export PATH="$HOME/.rbenv/bin:$PATH"
 eval "$(rbenv init -)"
 export PATH="$HOME/.nodenv/bin:$PATH"
 eval "$(nodenv init -)"
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+eval "$(direnv hook zsh)"
 export PATH="$HOME/dotfiles/bin:$PATH"
 export GOPATH="$HOME/go"
-# export PATH="/usr/local/go/bin:$GOPATH/bin:$PATH"
 export PATH="$PATH:$GOPATH/bin"
-# mysql-build
-# export PATH="$HOME/mysql-build/bin:$PATH"
-
-# export PATH="/usr/local/opt/mysql@5.7/bin:$PATH"
-# 基本ここにあると思う
-# export BUNDLE_BUILD__MYSQL2='--with-ldflags=-L/usr/local/opt/openssl@1.1/lib'
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
 
 if [[ -e $HOME/.deno/bin ]]; then
   export DENO_INSTALL="$HOME/.deno"
@@ -128,11 +128,7 @@ fi
 
 if is_linux; then
   export PATH="$PATH:$HOME/snap/flutter/common/flutter/bin"
-else
-  export PATH="$PATH:$HOME/flutter/bin"
 fi
-
-export PATH="$HOME/.tfenv/bin:$PATH"
 
 # [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 export FZF_DEFAULT_COMMAND='rg --hidden --files --follow -g "!.git/*"'
@@ -163,15 +159,14 @@ zle -N fzf-src
 bindkey '^Xs' fzf-src
 
 command_not_found_handler() {
-  echo -e "command not found"
+  print -u2 "command not found: $1"
+  return 127
 }
 
 # docker-exec() {
 #   name=$(docker ps --format "{{.Names}}" | fzf)
 #   docker exec -it $name
 # }
-
-eval "$(/opt/homebrew/bin/brew shellenv)"
 
 if [[ $SHLVL = 1 ]]; then
   tmux
@@ -187,17 +182,3 @@ function fssh() {
 }
 
 # eval `dircolors -b .colorrc`
-
-# The next line updates PATH for the Google Cloud SDK.
-# if [ -f '~/google-cloud-sdk/path.zsh.inc' ]; then . '~/Downloads/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-# if [ -f '~/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '~/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
-
-# pnpm
-export PNPM_HOME="/Users/kakubin/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end

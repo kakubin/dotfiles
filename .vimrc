@@ -156,7 +156,13 @@ let g:auto_save_silent = 1
 
 " ddc
 call ddc#custom#patch_global('ui', 'native')
-call ddc#custom#patch_global('sources', ['vim-lsp', 'around', 'ultisnips'])
+
+let sources = ['vim-lsp', 'around']
+if has('python3')
+  call add(sources, 'ultisnips')
+endif
+
+call ddc#custom#patch_global('sources', sources)
 call ddc#custom#patch_global('sourceOptions', {
       \ 'vim-lsp': {'mark': 'LS'},
       \ 'around': {'mark': 'Around'},

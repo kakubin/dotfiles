@@ -1,56 +1,65 @@
-#! /usr/bin ruby
+# vim: set ft=ruby :
 
-brew "fzf"
-brew "lazygit"
-brew "ripgrep"
-brew "tree"
-brew "tmux"
-brew "tig"
-brew "ghq"
-brew "tfenv"
-brew "yarn"
-# brew "ffmpeg"
+# shell / CLI
+brew "btop"
 brew "coreutils"
+brew "direnv"
+brew "fzf"
 brew "gnu-sed"
-brew "wget"
-brew "gpg"
-brew "graphviz"
-brew "mariadb-connector-c"
-brew "lynx"
-# brew "openssl@1.1"
-brew "openssl"
-brew "nkf"
 brew "jq"
+brew "lynx" # vim-ref
+brew "nkf"
 brew "pstree"
-brew "python@3.13"
-brew "pipx"
-brew "libyaml"
-brew "lua"
+brew "ripgrep"
+brew "tmux"
+brew "tree"
+brew "wget"
 
-brew "awscli"
-# brew "gcloud"
-
-brew "redis"
-brew "lynx"
+# git
+brew "git"
 brew "gh"
-brew "gemini-cli"
+brew "ghq"
+brew "lazygit"
+brew "tig"
 
-# tap "unused-code/formulae"
-# brew "unused-code/formulae/unused"
+# nvimのビルド (bin/build_nvim)
+brew "cmake"
+brew "gettext"
+brew "ninja"
 
-# tap "homebrew/cask"
+# 言語 / パッケージ管理
+brew "lua"
+brew "pipx"
+brew "python@3.13"
+brew "yarn"
 
+# ライブラリ
+brew "libyaml"
+brew "openssl"
+
+# インフラ
+brew "ansible"
+brew "awscli"
+brew "helm"
+brew "tfenv"
+
+# 暗号 / 秘密情報
+brew "age"
+brew "gnupg"
+brew "sops"
+
+# DB / 開発サーバー
+tap "puma/puma"
+brew "puma/puma/puma-dev"
+brew "redis"
+
+# その他
+brew "graphviz"
+
+cask "clipy"
+cask "flutter"
 cask "gcloud-cli"
 cask "keycastr"
 cask "orbstack"
-# cask "skitch"
-# cask "postman"
-# cask "wkhtmltopdf"
-# cask "mysqlworkbench"
-cask "yt-music"
-# cask "android-studio"
-cask "clipy"
-cask "flutter"
-# cask "virtualbox"
 cask "slack"
-# cask "visual-studio-code"
+cask "yt-music"
